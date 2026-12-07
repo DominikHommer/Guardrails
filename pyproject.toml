@@ -72,6 +72,8 @@ cel = ["common-expression-language (>=0.10.0,<0.11.0)"]
 
 multilingual = ["fast-langdetect (>=1.0.0)"]
 
+patronus-ark = ["patronus-ark-core (>=0.1.20)"]
+
 chat-ui = ["chainlit (>=2.11.0,<3.0.0)"]
 
 # eval
@@ -101,6 +103,7 @@ all = [
   "aiofiles (>=24.1.0)",
   "yara-python (>=4.5.1,<5.0.0)",
   "fast-langdetect (>=1.0.0)",
+  "patronus-ark-core (>=0.1.20)",
   "fastapi (>=0.103.0)",
   "starlette (>=0.49.1)",
   "uvicorn (>=0.23)",
@@ -159,6 +162,8 @@ dev = [
 [tool.uv]
 package = true
 exclude-newer = "7 days"
+# patronus-ark-core 0.1.20 (2026-12-03) is newer than the cooldown; drop this once it is older than 7 days.
+exclude-newer-package = { patronus-ark-core = false }
 
 # Flat layout: the importable package is ./nemoguardrails (not under ./src).
 # uv_build ships everything under the module dir (Python plus the .co/.lark/.yml

@@ -1,0 +1,9 @@
+models: []
+
+rails:
+  input:
+    flows:
+      - patronus ark detect dlp on input
+  output:
+    flows:
+      - patronus ark mask dlp on output

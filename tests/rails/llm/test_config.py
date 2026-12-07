@@ -475,6 +475,15 @@ def test_builtin_rails_config_fields_canonical_set_and_legacy_exports():
         "jailbreak_detection": ("JailbreakDetectionConfig",),
         "language_detector": ("LanguageDetectorConfig",),
         "pangea": ("PangeaRailConfig", "PangeaRailOptions"),
+        "patronus_ark": (
+            "PatronusArkConfig",
+            "PatronusArkDlpConfig",
+            "PatronusArkEntityOptions",
+            "PatronusArkInjectionConfig",
+            "PatronusArkPiiConfig",
+            "PatronusArkShellConfig",
+            "PatronusArkWolfConfig",
+        ),
         "patronusai": (
             "PatronusEvaluationSuccessStrategy",
             "PatronusEvaluateApiParams",
@@ -525,6 +534,7 @@ def test_builtin_rails_config_fields_canonical_set_and_legacy_exports():
         "language_detector",
         "pangea",
         "patronus",
+        "patronus_ark",
         "polygraf",
         "privateai",
         "regex_detection",

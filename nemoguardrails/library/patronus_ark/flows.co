@@ -1,0 +1,200 @@
+#### PATRONUS ARK CORE PII DETECTION RAILS ####
+
+# INPUT RAILS
+
+flow patronus ark detect pii on input
+  """Check if the user input has PII using Patronus Ark Core."""
+  global $user_message
+  $response = await PatronusArkDetectPiiAction(source="input", text=$user_message)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkPiiRailException(message="PII detected. The user's message was blocked by the 'patronus ark detect pii on input' flow.")
+    else
+      bot refuse to respond
+    abort
+
+
+# OUTPUT RAILS
+
+flow patronus ark detect pii on output
+  """Check if the bot output has PII using Patronus Ark Core."""
+  global $bot_message
+  $response = await PatronusArkDetectPiiAction(source="output", text=$bot_message)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkPiiRailException(message="PII detected. The bot's response was blocked by the 'patronus ark detect pii on output' flow.")
+    else
+      bot refuse to respond
+    abort
+
+
+# RETRIEVAL RAILS
+
+flow patronus ark detect pii on retrieval
+  """Check if the relevant chunks from the knowledge base have any PII using Patronus Ark Core."""
+  global $relevant_chunks
+  $response = await PatronusArkDetectPiiAction(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkPiiRailException(message="PII detected. The retrieved chunks were blocked by the 'patronus ark detect pii on retrieval' flow.")
+    else
+      bot refuse to respond
+    abort
+
+
+#######################################################
+
+
+#### PATRONUS ARK CORE PII MASKING RAILS ####
+
+# INPUT RAILS
+
+flow patronus ark mask pii on input
+  """Mask any detected PII in the user input using Patronus Ark Core."""
+  global $user_message
+  $response = await PatronusArkMaskPiiAction(source="input", text=$user_message)
+
+  if $response.is_transform
+    $user_message = $response.transform_text["user_message"]
+
+
+# OUTPUT RAILS
+
+flow patronus ark mask pii on output
+  """Mask any detected PII in the bot output using Patronus Ark Core."""
+  global $bot_message
+  $response = await PatronusArkMaskPiiAction(source="output", text=$bot_message)
+
+  if $response.is_transform
+    $bot_message = $response.transform_text["bot_message"]
+
+
+# RETRIEVAL RAILS
+
+flow patronus ark mask pii on retrieval
+  """Mask any detected PII in the relevant chunks from the knowledge base using Patronus Ark Core."""
+  global $relevant_chunks
+  $response = await PatronusArkMaskPiiAction(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_transform
+    $relevant_chunks = $response.transform_text["relevant_chunks"]
+
+
+#### PATRONUS ARK CORE DLP DETECTION RAILS ####
+
+# INPUT RAILS
+
+flow patronus ark detect dlp on input
+  """Check if the user input contains secrets or other DLP findings using Patronus Ark Core."""
+  global $user_message
+  $response = await PatronusArkDetectDlpAction(source="input", text=$user_message)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkDlpRailException(message="Secret or other DLP finding detected. The user's message was blocked by the 'patronus ark detect dlp on input' flow.")
+    else
+      bot refuse to respond
+    abort
+
+
+# OUTPUT RAILS
+
+flow patronus ark detect dlp on output
+  """Check if the bot output contains secrets or other DLP findings using Patronus Ark Core."""
+  global $bot_message
+  $response = await PatronusArkDetectDlpAction(source="output", text=$bot_message)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkDlpRailException(message="Secret or other DLP finding detected. The bot's response was blocked by the 'patronus ark detect dlp on output' flow.")
+    else
+      bot refuse to respond
+    abort
+
+
+# RETRIEVAL RAILS
+
+flow patronus ark detect dlp on retrieval
+  """Check if the relevant chunks from the knowledge base contain secrets or other DLP findings using Patronus Ark Core."""
+  global $relevant_chunks
+  $response = await PatronusArkDetectDlpAction(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkDlpRailException(message="Secret or other DLP finding detected. The retrieved chunks were blocked by the 'patronus ark detect dlp on retrieval' flow.")
+    else
+      bot refuse to respond
+    abort
+
+
+#######################################################
+
+
+#### PATRONUS ARK CORE DLP MASKING RAILS ####
+
+# INPUT RAILS
+
+flow patronus ark mask dlp on input
+  """Mask secrets and other DLP findings in the user input using Patronus Ark Core."""
+  global $user_message
+  $response = await PatronusArkMaskDlpAction(source="input", text=$user_message)
+
+  if $response.is_transform
+    $user_message = $response.transform_text["user_message"]
+
+
+# OUTPUT RAILS
+
+flow patronus ark mask dlp on output
+  """Mask secrets and other DLP findings in the bot output using Patronus Ark Core."""
+  global $bot_message
+  $response = await PatronusArkMaskDlpAction(source="output", text=$bot_message)
+
+  if $response.is_transform
+    $bot_message = $response.transform_text["bot_message"]
+
+
+# RETRIEVAL RAILS
+
+flow patronus ark mask dlp on retrieval
+  """Mask secrets and other DLP findings in the relevant chunks from the knowledge base using Patronus Ark Core."""
+  global $relevant_chunks
+  $response = await PatronusArkMaskDlpAction(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_transform
+    $relevant_chunks = $response.transform_text["relevant_chunks"]
+
+
+#### PATRONUS ARK CORE PROMPT-INJECTION RAILS ####
+
+# INPUT RAILS
+
+flow patronus ark check injection on input
+  """Check if the user input contains a prompt injection using Patronus Ark Core."""
+  global $user_message
+  $response = await PatronusArkCheckInjectionAction(source="input", text=$user_message)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkInjectionRailException(message="Prompt injection detected. The user's message was blocked by the 'patronus ark check injection on input' flow.")
+    else
+      bot refuse to respond
+    abort
+
+
+# RETRIEVAL RAILS
+
+flow patronus ark check injection on retrieval
+  """Check if the relevant chunks from the knowledge base contain an indirect prompt injection using Patronus Ark Core."""
+  global $relevant_chunks
+  $response = await PatronusArkCheckInjectionAction(source="retrieval", text=$relevant_chunks)
+
+  if $response.is_blocked
+    if $system.config.enable_rails_exceptions
+      send PatronusArkInjectionRailException(message="Prompt injection detected. The retrieved chunks were blocked by the 'patronus ark check injection on retrieval' flow.")
+    else
+      bot refuse to respond
+    abort

@@ -188,6 +188,9 @@ navigation:
               - page: Pangea AI Guard
                 path: configure-rails/guardrail-catalog/community/pangea.mdx
                 slug: pangea
+              - page: Patronus Ark Core
+                path: configure-rails/guardrail-catalog/community/patronus-ark.mdx
+                slug: patronus-ark
               - page: Patronus Evaluate API
                 path: configure-rails/guardrail-catalog/community/patronus-evaluate-api.mdx
                 slug: patronus-evaluate-api

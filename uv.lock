@@ -11,6 +11,9 @@ resolution-markers = [
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
+[options.exclude-newer-package]
+patronus-ark-core = false
+
 [[package]]
 name = "aiofiles"
 version = "25.1.0"
@@ -2002,6 +2005,7 @@ all = [
     { name = "opentelemetry-exporter-prometheus" },
     { name = "opentelemetry-sdk" },
     { name = "pandas" },
+    { name = "patronus-ark-core" },
     { name = "presidio-analyzer", marker = "python_full_version < '3.13'" },
     { name = "presidio-anonymizer", marker = "python_full_version < '3.13'" },
     { name = "prometheus-client" },
@@ -2038,6 +2042,9 @@ multilingual = [
 ]
 nest-asyncio = [
     { name = "nest-asyncio" },
+]
+patronus-ark = [
+    { name = "patronus-ark-core" },
 ]
 sdd = [
     { name = "presidio-analyzer", marker = "python_full_version < '3.13'" },
@@ -2180,6 +2187,8 @@ requires-dist = [
     { name = "opentelemetry-sdk", marker = "extra == 'server'", specifier = ">=1.27.0,<2.0.0" },
     { name = "pandas", marker = "extra == 'all'", specifier = ">=1.4.0,<3.0.0" },
     { name = "pandas", marker = "extra == 'eval'", specifier = ">=1.4.0,<3.0.0" },
+    { name = "patronus-ark-core", marker = "extra == 'all'", specifier = ">=0.1.20" },
+    { name = "patronus-ark-core", marker = "extra == 'patronus-ark'", specifier = ">=0.1.20" },
     { name = "presidio-analyzer", marker = "python_full_version < '3.13' and extra == 'all'", specifier = ">=2.2" },
     { name = "presidio-analyzer", marker = "python_full_version < '3.13' and extra == 'sdd'", specifier = ">=2.2" },
     { name = "presidio-anonymizer", marker = "python_full_version < '3.13' and extra == 'all'", specifier = ">=2.2" },
@@ -2208,7 +2217,7 @@ requires-dist = [
     { name = "yara-python", marker = "extra == 'all'", specifier = ">=4.5.1,<5.0.0" },
     { name = "yara-python", marker = "extra == 'jailbreak'", specifier = ">=4.5.1,<5.0.0" },
 ]
-provides-extras = ["nest-asyncio", "tracing", "server", "sdd", "gcp", "jailbreak", "cel", "multilingual", "chat-ui", "eval", "all"]
+provides-extras = ["nest-asyncio", "tracing", "server", "sdd", "gcp", "jailbreak", "cel", "multilingual", "patronus-ark", "chat-ui", "eval", "all"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -3340,6 +3349,17 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/44/23/78d645adc35d94d1ac4f2a3c4112ab6f5b8999f4898b8cdf01252f8df4a9/pandas-2.3.3-cp313-cp313t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:900f47d8f20860de523a1ac881c4c36d65efcb2eb850e6948140fa781736e110", size = 12121912, upload-time = "2025-09-29T23:23:05.042Z" },
     { url = "https://files.pythonhosted.org/packages/53/da/d10013df5e6aaef6b425aa0c32e1fc1f3e431e4bcabd420517dceadce354/pandas-2.3.3-cp313-cp313t-musllinux_1_2_aarch64.whl", hash = "sha256:a45c765238e2ed7d7c608fc5bc4a6f88b642f2f01e70c0c23d2224dd21829d86", size = 12712160, upload-time = "2025-09-29T23:23:28.57Z" },
     { url = "https://files.pythonhosted.org/packages/bd/17/e756653095a083d8a37cbd816cb87148debcfcd920129b25f99dd8d04271/pandas-2.3.3-cp313-cp313t-musllinux_1_2_x86_64.whl", hash = "sha256:c4fc4c21971a1a9f4bdb4c73978c7f7256caa3e62b323f70d6cb80db583350bc", size = 13199233, upload-time = "2025-09-29T23:24:24.876Z" },
+]
+
+[[package]]
+name = "patronus-ark-core"
+version = "0.1.20"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/7c/47060e513a118f589ebdb6bf79193020ea68ae4e366c5c18edd687791a12/patronus_ark_core-0.1.20.tar.gz", hash = "sha256:4920faef8754180ccf0f1a7fd46f190629f229538522c7fc57f1010cf01a322b", size = 4375472, upload-time = "2026-12-03T08:51:10.87Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a5/49/1ba92e2f858235113a3099ebeab7c486d7196d7598264a512f21ca97434c/patronus_ark_core-0.1.20-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:0030367af4612dd76227063b156f0e5f340def751fe67f04a13ce20661042073", size = 18340402, upload-time = "2026-12-03T08:51:02.677Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/96/033277a3a0c3a1d3652d41877260891af443f632804c5ebff975f28a10d8/patronus_ark_core-0.1.20-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:be51fa3f950e61a630e4949b89766f3cf35995fa9161fc9886cc46ae15ff6473", size = 20329331, upload-time = "2026-12-03T08:51:05.511Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/7c/16556c6098d566be8f647c264a7eb4d62871d76b83a44610ed9bddea71da/patronus_ark_core-0.1.20-cp311-abi3-win_amd64.whl", hash = "sha256:62d036826c6ff27be6e0dba1d154b88f49b4a8c2f1db86825e6ccb74065905be", size = 17127308, upload-time = "2026-12-03T08:51:08.488Z" },
 ]
 
 [[package]]

@@ -1,0 +1,176 @@
+---
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+title: "Patronus Ark Core Integration"
+---
+[Patronus Ark Core](https://github.com/patronus-protect/patronus-security/tree/main/ark-core) (`patronus-ark-core`, MIT OR Apache-2.0) is a local scanner with native rule- and checksum-based detectors. This integration lets NeMo Guardrails use it to detect and mask PII and secrets in input, output, and retrieval flows, to detect prompt injections in user input, retrieved chunks, and tool results, and to judge the shell commands an agent wants to run.
+
+The scanner runs in the guardrails process and no text leaves it. The PII, DLP, and native injection detectors need no API key, no model download, and no network call. Only the optional Wolf Defender model and the Cat model of the shell check are downloaded, once, as described below.
+
+<Note>
+Patronus Ark Core is not related to the [Patronus AI](/configure-guardrails/guardrail-catalog/third-party/patronus-lynx) integration (Lynx and the Patronus Evaluate API), which is a different product from a different company.
+</Note>
+
+## What It Detects
+
+Patronus Ark Core finds structured identifiers by format and, where one exists, by checksum: email addresses, phone numbers, credit card numbers, IBANs, IP addresses, US social security numbers, driver's licence and passport numbers, and many national identifiers such as the German tax ID. The full list of labels and rule ids is in the [L1 rule catalog](https://patronus-protect.github.io/patronus-security/reference/l1-rule-catalog/).
+
+It does not detect names, organizations, or locations. To cover those as well, combine it with an NER-based rail such as [GLiNER](/configure-guardrails/guardrail-catalog/third-party/gliner) or [Presidio](/configure-guardrails/guardrail-catalog/third-party/presidio).
+
+## Secrets and Other DLP Findings
+
+The DLP flows find secrets by format and, where a provider defines one, by structure or checksum: cloud and API keys, access tokens, private keys, passwords in connection strings, and similar credentials. The full list of labels and rule ids is in the [L1 rule catalog](https://patronus-protect.github.io/patronus-security/reference/l1-rule-catalog/). Opt-in content families, such as SQL statements or source code, are switched on with `rules`; some of them classify the whole text without a span, so the detection flows block them but the masking flows cannot mask them.
+
+```yaml
+rails:
+  config:
+    patronus_ark:
+      dlp:
+        mode: strict
+  input:
+    flows:
+      - patronus ark detect dlp on input
+  output:
+    flows:
+      - patronus ark mask dlp on output
+```
+
+For example, `aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYzq3Tk9mPLx` becomes `aws_secret_access_key = [CLOUD_KEY]`. The retrieval variants are `patronus ark detect dlp on retrieval` and `patronus ark mask dlp on retrieval`.
+
+## Prompt Injections
+
+The injection flows combine two local detectors: native rules for instruction overrides, prompt-leak requests, and similar patterns, and [Wolf Defender Small v2.2](https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-small) (Apache-2.0), a classifier that Patronus Ark Core runs with ONNX Runtime on the CPU. A text is blocked when either of them fires.
+
+```yaml
+rails:
+  config:
+    patronus_ark:
+      injection:
+        wolf:
+          threshold: 0.8
+  input:
+    flows:
+      - patronus ark check injection on input
+  retrieval:
+    flows:
+      - patronus ark check injection on retrieval
+  tool_result:
+    per_tool:
+      fetch_url:
+        - patronus ark check injection on tool result
+```
+
+`patronus ark check injection on tool result` checks what a tool returned for indirect prompt injections before the model sees it. Like other per-tool checks, it runs on `IORails` only.
+
+On first use, Patronus Ark Core downloads the Wolf Defender model from Hugging Face into `bundle_dir`, which defaults to `nemoguardrails/patronus_ark/wolf` under `$XDG_CACHE_HOME` (or `~/.cache`). The model revision is pinned by `patronus-ark-core` (0.1.20 or later). The rail always uses the FP16 export, about 316 MB including the tokenizer, which gives correct scores on every CPU. To run without a download, place the model there yourself and set `download: never`, or switch the model off with `wolf.enabled: false` and use the native rules alone.
+
+## Shell Commands of Agents
+
+`patronus ark check shell command` checks the command of a tool call before the agent runs it. [Cat](https://huggingface.co/patronus-studio/cat-shell-risk-commander) (Apache-2.0, 4.6 MB, no GPU) scores the command, and Cedar policies that ship with the model block known-dangerous patterns such as `rm -rf /` or `curl … | sh`. The verdict is `allow`, `ask`, or `block`; `ask` is blocked unless `shell.ask_action` is `allow`.
+
+```yaml
+rails:
+  config:
+    patronus_ark:
+      shell:
+        ask_action: block
+  tool_call:
+    per_tool:
+      Bash:
+        - patronus ark check shell command $argument=command
+```
+
+`$argument=command` names the argument that holds the command. Without it, the check uses the call's only string argument and rejects calls that have more than one. Like other per-tool checks, it runs on `IORails` only, which includes the agent hooks server.
+
+The Cat model block is downloaded from Hugging Face on first use to `nemoguardrails/patronus_ark/cat/block.safetensors` under `$XDG_CACHE_HOME` (or `~/.cache`), or to `shell.block_path`. Add your own Cedar policies with `shell.policy_dirs`, and lower a policy of the block from `block` to `ask` with `shell.allowlist`, for example `{CMD-PIPE-CURL: ask}`.
+
+## Prerequisites
+
+Install the NeMo Guardrails library with the `patronus-ark` extra:
+
+```bash
+pip install "nemoguardrails[patronus-ark]"
+```
+
+## Configure Guardrails
+
+### PII Detection
+
+The detection flows block any input or output that contains PII:
+
+```yaml
+rails:
+  config:
+    patronus_ark:
+      pii:
+        mode: balanced
+  input:
+    flows:
+      - patronus ark detect pii on input
+  output:
+    flows:
+      - patronus ark detect pii on output
+```
+
+### PII Masking
+
+The masking flows replace each finding with its label. For example, `My email is jane.doe@example.com` becomes `My email is [EMAIL]`:
+
+```yaml
+rails:
+  config:
+    patronus_ark:
+      pii:
+        mode: balanced
+  input:
+    flows:
+      - patronus ark mask pii on input
+  output:
+    flows:
+      - patronus ark mask pii on output
+```
+
+### Retrieved Chunks
+
+Both flows also have a retrieval variant that runs against the knowledge-base chunks retrieved for a turn: `patronus ark detect pii on retrieval` and `patronus ark mask pii on retrieval`.
+
+### Rail Exceptions
+
+With `enable_rails_exceptions: true`, the PII detection flows raise `PatronusArkPiiRailException` the DLP detection flows raise `PatronusArkDlpRailException`, and the injection flows raise `PatronusArkInjectionRailException` instead of answering with a refusal. Refer to [Exceptions and Error Handling](/configure-guardrails/exceptions).
+
+## Configuration Options
+
+| Option | Default | Description |
+|---|---|---|
+| `rules` | `{}` | Rule ids switched on (`true`) or off (`false`), for example the opt-in [bare-format rules](https://github.com/patronus-protect/patronus-security/blob/main/docs/how-to/pii-bare-formats.gates.json). Rules you leave out keep their default. |
+| `pii.mode` | `balanced` | `strict` reports rule matches only. `balanced` also reports checksum-valid values without a field name next to them. `recall` reports the widest set of candidates. |
+| `pii.input.entities`, `pii.output.entities`, `pii.retrieval.entities` | `[]` | The labels to act on in that direction, for example `[EMAIL, IBAN]`. An empty list acts on every label. |
+| `dlp.mode` | `strict` | `strict` reports values whose format and structure check out. `balanced` also scores matches by their context. `recall` reports the widest set of candidates. |
+| `dlp.input.entities`, `dlp.output.entities`, `dlp.retrieval.entities` | `[]` | The DLP labels to act on in that direction, for example `[CLOUD_KEY, PRIVATE_KEY]`. An empty list acts on every label. |
+| `injection.native` | `true` | Run the native injection rules. |
+| `injection.wolf.enabled` | `true` | Run the Wolf Defender model. At least one of the two detectors must be on. |
+| `injection.wolf.threshold` | `0.8` | Attack probability at or above which the text is blocked. |
+| `injection.wolf.bundle_dir` | cache directory | Where the Wolf Defender model is stored. |
+| `injection.wolf.download` | `missing` | `missing` downloads the model on first use when it is absent; `never` only loads it. |
+| `shell.ask_action` | `block` | What to do with an `ask` verdict: `block` or `allow`. |
+| `shell.policy_dirs` | `[]` | Extra directories of Cedar policies. |
+| `shell.allowlist` | `{}` | Policy ids of the Cat block lowered from `block` to `ask`. |
+| `shell.block_path` | cache directory | Path of the Cat model block (`block.safetensors`). |
+| `shell.download` | `missing` | `missing` downloads the block on first use when it is absent; `never` only loads it. |
+
+Example that masks only email addresses and IBANs in the user input:
+
+```yaml
+rails:
+  config:
+    patronus_ark:
+      pii:
+        mode: balanced
+        input:
+          entities:
+            - EMAIL
+            - IBAN
+  input:
+    flows:
+      - patronus ark mask pii on input
+```

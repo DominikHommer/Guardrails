@@ -857,6 +857,237 @@
       "title": "PangeaRailOptions",
       "type": "object"
     },
+    "PatronusArkConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for the Patronus Ark Core rail.",
+      "properties": {
+        "dlp": {
+          "$ref": "#/$defs/PatronusArkDlpConfig",
+          "description": "Secret and data-loss-prevention detection."
+        },
+        "injection": {
+          "$ref": "#/$defs/PatronusArkInjectionConfig",
+          "description": "Prompt-injection detection."
+        },
+        "pii": {
+          "$ref": "#/$defs/PatronusArkPiiConfig",
+          "description": "PII detection."
+        },
+        "rules": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Rule ids switched on (true) or off (false), for example the opt-in bare-format rules. Rules left out keep the scanner default.",
+          "title": "Rules",
+          "type": "object"
+        },
+        "shell": {
+          "$ref": "#/$defs/PatronusArkShellConfig",
+          "description": "Shell-command risk verdicts for tool calls."
+        }
+      },
+      "title": "PatronusArkConfig",
+      "type": "object"
+    },
+    "PatronusArkDlpConfig": {
+      "additionalProperties": false,
+      "description": "Detection of secrets and other data-loss-prevention findings with Patronus Ark Core.",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/PatronusArkEntityOptions",
+          "description": "Labels to act on in the user input."
+        },
+        "mode": {
+          "default": "strict",
+          "description": "'strict' reports values whose format and structure check out, 'balanced' also scores matches by their context, 'recall' reports the widest set of candidates.",
+          "enum": [
+            "strict",
+            "balanced",
+            "recall"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "output": {
+          "$ref": "#/$defs/PatronusArkEntityOptions",
+          "description": "Labels to act on in the bot output."
+        },
+        "retrieval": {
+          "$ref": "#/$defs/PatronusArkEntityOptions",
+          "description": "Labels to act on in the retrieved chunks."
+        }
+      },
+      "title": "PatronusArkDlpConfig",
+      "type": "object"
+    },
+    "PatronusArkEntityOptions": {
+      "additionalProperties": false,
+      "description": "Labels a detector acts on in one direction.",
+      "properties": {
+        "entities": {
+          "description": "Patronus Ark Core labels to act on (for example 'EMAIL', 'IBAN'). An empty list acts on every label the detector reports.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        }
+      },
+      "title": "PatronusArkEntityOptions",
+      "type": "object"
+    },
+    "PatronusArkInjectionConfig": {
+      "additionalProperties": false,
+      "description": "Prompt-injection detection with Patronus Ark Core.",
+      "properties": {
+        "native": {
+          "default": true,
+          "description": "Run the native, rule-based injection detectors.",
+          "title": "Native",
+          "type": "boolean"
+        },
+        "wolf": {
+          "$ref": "#/$defs/PatronusArkWolfConfig",
+          "description": "The Wolf Defender model."
+        }
+      },
+      "title": "PatronusArkInjectionConfig",
+      "type": "object"
+    },
+    "PatronusArkPiiConfig": {
+      "additionalProperties": false,
+      "description": "PII detection with Patronus Ark Core.",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/PatronusArkEntityOptions",
+          "description": "Labels to act on in the user input."
+        },
+        "mode": {
+          "default": "balanced",
+          "description": "'strict' reports rule matches only, 'balanced' also reports checksum-valid values without a field name, 'recall' reports the widest set of candidates.",
+          "enum": [
+            "strict",
+            "balanced",
+            "recall"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "output": {
+          "$ref": "#/$defs/PatronusArkEntityOptions",
+          "description": "Labels to act on in the bot output."
+        },
+        "retrieval": {
+          "$ref": "#/$defs/PatronusArkEntityOptions",
+          "description": "Labels to act on in the retrieved chunks."
+        }
+      },
+      "title": "PatronusArkPiiConfig",
+      "type": "object"
+    },
+    "PatronusArkShellConfig": {
+      "additionalProperties": false,
+      "description": "Shell-command risk verdicts with the Cat model and Cedar policies of Patronus Ark Core.",
+      "properties": {
+        "allowlist": {
+          "additionalProperties": {
+            "const": "ask",
+            "type": "string"
+          },
+          "description": "Policy ids of the Cat block lowered from 'block' to 'ask', for example {'CMD-PIPE-CURL': 'ask'}.",
+          "title": "Allowlist",
+          "type": "object"
+        },
+        "ask_action": {
+          "default": "block",
+          "description": "What to do with a command whose verdict is 'ask' (risky, but not blocked by a policy).",
+          "enum": [
+            "block",
+            "allow"
+          ],
+          "title": "Ask Action",
+          "type": "string"
+        },
+        "block_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path of the Cat model block (block.safetensors). Defaults to patronus_ark/cat/block.safetensors under $XDG_CACHE_HOME (or ~/.cache)/nemoguardrails.",
+          "title": "Block Path"
+        },
+        "download": {
+          "default": "missing",
+          "description": "'missing' downloads the block on first use when it is not at block_path; 'never' only loads it.",
+          "enum": [
+            "missing",
+            "never"
+          ],
+          "title": "Download",
+          "type": "string"
+        },
+        "policy_dirs": {
+          "description": "Extra directories of Cedar policies, next to the policies of the Cat block.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Policy Dirs",
+          "type": "array"
+        }
+      },
+      "title": "PatronusArkShellConfig",
+      "type": "object"
+    },
+    "PatronusArkWolfConfig": {
+      "additionalProperties": false,
+      "description": "The Wolf Defender prompt-injection model (FP16) that Patronus Ark Core runs locally.",
+      "properties": {
+        "bundle_dir": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Directory of the model bundle. Defaults to patronus_ark/wolf under $XDG_CACHE_HOME (or ~/.cache)/nemoguardrails.",
+          "title": "Bundle Dir"
+        },
+        "download": {
+          "default": "missing",
+          "description": "'missing' lets Patronus Ark Core download the bundle on first use when it is not in bundle_dir; 'never' only loads it.",
+          "enum": [
+            "missing",
+            "never"
+          ],
+          "title": "Download",
+          "type": "string"
+        },
+        "enabled": {
+          "default": true,
+          "description": "Run the Wolf Defender model next to the native injection rules.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "threshold": {
+          "default": 0.8,
+          "description": "Attack probability at or above which the text is blocked.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "title": "PatronusArkWolfConfig",
+      "type": "object"
+    },
     "PatronusEvaluateApiParams": {
       "description": "Config to parameterize the Patronus Evaluate API call",
       "properties": {
@@ -1450,6 +1681,17 @@
         }
       ],
       "description": "Configuration data for the Patronus Evaluate API."
+    },
+    "patronus_ark": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PatronusArkConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Configuration for the Patronus Ark Core rail."
     },
     "polygraf": {
       "anyOf": [

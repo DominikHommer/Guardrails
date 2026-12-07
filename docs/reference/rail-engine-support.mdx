@@ -9,11 +9,11 @@ content:
   type: "reference"
 ---
 
-The NVIDIA NeMo Guardrails library ships 36 built-in rails under `nemoguardrails/library`.
+The NVIDIA NeMo Guardrails library ships 38 built-in rails under `nemoguardrails/library`.
 Each rail declares its behavior in a [rail manifest](/reference/rail-manifests), and each manifest exposes one or more *surfaces*.
 A surface is the flow name you list under `rails.input.flows`, `rails.output.flows`, or `rails.retrieval.flows` in `config.yml`.
 
-The 36 manifests declare 86 surfaces in total.
+The 38 manifests declare 103 surfaces in total.
 `LLMRails` runs 80 of them through its Colang runtime, in both Colang 1.0 and Colang 2.x.
 `IORails` runs 67 of them by compiling the manifest directly, without Colang.
 
@@ -37,12 +37,12 @@ The following table summarizes surface support by direction:
 
 | Direction | Surfaces | LLMRails | IORails |
 |---|---:|---:|---:|
-| Input | 34 | 34 | 33 |
-| Output | 36 | 36 | 29 |
-| Retrieval | 11 | 11 | 0 |
-| Tool_call | 3 | 0 | 3 |
-| Tool_result | 3 | 0 | 3 |
-| **Total** | **87** | **81** | **68** |
+| Input | 39 | 39 | 38 |
+| Output | 40 | 40 | 33 |
+| Retrieval | 16 | 16 | 0 |
+| Tool_call | 4 | 0 | 4 |
+| Tool_result | 4 | 0 | 4 |
+| **Total** | **103** | **95** | **79** |
 
 `IORails` does not accept a `rails.retrieval` section at all, so every retrieval surface is an `LLMRails` capability.
 A configuration that declares one routes to `LLMRails` by default.
@@ -79,6 +79,11 @@ The following table lists the input surfaces:
 | `language detector check input` | Language Detector | ✓ | ✓ | |
 | `llama guard check input` | Llama Guard | ✓ | ✓ | |
 | `pangea ai guard input` | Pangea AI Guard | ✓ | ✓ | Rewrites `user_message`. Deprecated rail |
+| `patronus ark detect dlp on input` | Patronus Ark Core | ✓ | ✓ |  |
+| `patronus ark mask dlp on input` | Patronus Ark Core | ✓ | ✓ | Rewrites `user_message` |
+| `patronus ark check injection on input` | Patronus Ark Core | ✓ | ✓ |  |
+| `patronus ark detect pii on input` | Patronus Ark Core | ✓ | ✓ | |
+| `patronus ark mask pii on input` | Patronus Ark Core | ✓ | ✓ | Rewrites `user_message` |
 | `policyai moderation on input` | PolicyAI | ✓ | ✓ | |
 | `polygraf detect pii on input` | Polygraf PII Detection | ✓ | ✓ | |
 | `polygraf mask pii on input` | Polygraf PII Detection | ✓ | ✓ | Rewrites `user_message` |
@@ -122,6 +127,10 @@ The following table lists the output surfaces:
 | `pangea ai guard output` | Pangea AI Guard | ✓ | ✓ | Rewrites `bot_message`. Deprecated rail |
 | `patronus api check output` | Patronus AI | ✓ | ✗ | Reads `relevant_chunks` |
 | `patronus lynx check output hallucination` | Patronus AI | ✓ | ✗ | Reads `relevant_chunks` |
+| `patronus ark detect dlp on output` | Patronus Ark Core | ✓ | ✓ |  |
+| `patronus ark mask dlp on output` | Patronus Ark Core | ✓ | ✓ | Rewrites `bot_message` |
+| `patronus ark detect pii on output` | Patronus Ark Core | ✓ | ✓ | |
+| `patronus ark mask pii on output` | Patronus Ark Core | ✓ | ✓ | Rewrites `bot_message` |
 | `policyai moderation on output` | PolicyAI | ✓ | ✓ | |
 | `polygraf detect pii on output` | Polygraf PII Detection | ✓ | ✓ | |
 | `polygraf mask pii on output` | Polygraf PII Detection | ✓ | ✓ | Rewrites `bot_message` |
@@ -147,6 +156,11 @@ Retrieval surfaces run against the knowledge-base chunks retrieved for a turn.
 | `gliner detect pii on retrieval` | GLiNER | ✓ | ✗ | Reads `relevant_chunks` |
 | `gliner mask pii on retrieval` | GLiNER | ✓ | ✗ | Rewrites `relevant_chunks` |
 | `hf classifier check retrieval` | Hugging Face Classifier | ✓ | ✗ | Rewrites `relevant_chunks` |
+| `patronus ark detect dlp on retrieval` | Patronus Ark Core | ✓ | ✗ | Reads `relevant_chunks` |
+| `patronus ark mask dlp on retrieval` | Patronus Ark Core | ✓ | ✗ | Rewrites `relevant_chunks` |
+| `patronus ark check injection on retrieval` | Patronus Ark Core | ✓ | ✗ |  |
+| `patronus ark detect pii on retrieval` | Patronus Ark Core | ✓ | ✗ | Reads `relevant_chunks` |
+| `patronus ark mask pii on retrieval` | Patronus Ark Core | ✓ | ✗ | Rewrites `relevant_chunks` |
 | `polygraf detect pii on retrieval` | Polygraf PII Detection | ✓ | ✗ | Reads `relevant_chunks` |
 | `polygraf mask pii on retrieval` | Polygraf PII Detection | ✓ | ✗ | Rewrites `relevant_chunks` |
 | `detect pii on retrieval` | Private AI | ✓ | ✗ | Reads `relevant_chunks` |
@@ -164,6 +178,7 @@ Per-tool checks are an `IORails`-only capability by design:
 | Flow | Rail | LLMRails | IORails | Notes |
 |---|---|:---:|:---:|---|
 | `cel check tool call` | Common Expression Language (CEL) | ✗ | ✓ | IORails-only capability by design |
+| `patronus ark check shell command` | Patronus Ark Core | ✗ | ✓ | IORails-only capability by design |
 | `regex check tool call` | Regex Detection | ✗ | ✓ | IORails-only capability by design |
 | `tool safety check tool call` | Tool Safety Check | ✗ | ✓ | IORails-only capability by design |
 
@@ -175,6 +190,7 @@ Per-tool checks are an `IORails`-only capability by design:
 | Flow | Rail | LLMRails | IORails | Notes |
 |---|---|:---:|:---:|---|
 | `cel check tool result` | Common Expression Language (CEL) | ✗ | ✓ | IORails-only capability by design |
+| `patronus ark check injection on tool result` | Patronus Ark Core | ✗ | ✓ | IORails-only capability by design |
 | `regex check tool result` | Regex Detection | ✗ | ✓ | IORails-only capability by design |
 | `tool safety check tool result` | Tool Safety Check | ✗ | ✓ | IORails-only capability by design |
 

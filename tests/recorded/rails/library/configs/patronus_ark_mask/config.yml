@@ -1,0 +1,13 @@
+models: []
+
+rails:
+  config:
+    patronus_ark:
+      pii:
+        mode: balanced
+  input:
+    flows:
+      - patronus ark mask pii on input
+  output:
+    flows:
+      - patronus ark mask pii on output

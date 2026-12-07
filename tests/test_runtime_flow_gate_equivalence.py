@@ -473,6 +473,132 @@ GLINER_MASK_RETRIEVAL = RailSpec(
     interpret=_transform_if_changed_from_relevant_chunks,
 )
 
+PATRONUS_ARK_DETECT_INPUT = RailSpec(
+    name="patronus_ark_detect_input",
+    flow="patronus ark detect pii on input",
+    direction="input",
+    action="patronus_ark_detect_pii",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_DETECT_OUTPUT = RailSpec(
+    name="patronus_ark_detect_output",
+    flow="patronus ark detect pii on output",
+    direction="output",
+    action="patronus_ark_detect_pii",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_DETECT_RETRIEVAL = RailSpec(
+    name="patronus_ark_detect_retrieval",
+    flow="patronus ark detect pii on retrieval",
+    direction="retrieval",
+    action="patronus_ark_detect_pii",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_MASK_INPUT = RailSpec(
+    name="patronus_ark_mask_input",
+    flow="patronus ark mask pii on input",
+    direction="input",
+    action="patronus_ark_mask_pii",
+    interpret=_transform_if_changed_from_user_input,
+)
+
+PATRONUS_ARK_MASK_OUTPUT = RailSpec(
+    name="patronus_ark_mask_output",
+    flow="patronus ark mask pii on output",
+    direction="output",
+    action="patronus_ark_mask_pii",
+    interpret=_transform_if_changed_from_normal_output,
+)
+
+PATRONUS_ARK_MASK_RETRIEVAL = RailSpec(
+    name="patronus_ark_mask_retrieval",
+    flow="patronus ark mask pii on retrieval",
+    direction="retrieval",
+    action="patronus_ark_mask_pii",
+    interpret=_transform_if_changed_from_relevant_chunks,
+)
+
+PATRONUS_ARK_DLP_DETECT_INPUT = RailSpec(
+    name="patronus_ark_dlp_detect_input",
+    flow="patronus ark detect dlp on input",
+    direction="input",
+    action="patronus_ark_detect_dlp",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_DLP_DETECT_OUTPUT = RailSpec(
+    name="patronus_ark_dlp_detect_output",
+    flow="patronus ark detect dlp on output",
+    direction="output",
+    action="patronus_ark_detect_dlp",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_DLP_DETECT_RETRIEVAL = RailSpec(
+    name="patronus_ark_dlp_detect_retrieval",
+    flow="patronus ark detect dlp on retrieval",
+    direction="retrieval",
+    action="patronus_ark_detect_dlp",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_DLP_MASK_INPUT = RailSpec(
+    name="patronus_ark_dlp_mask_input",
+    flow="patronus ark mask dlp on input",
+    direction="input",
+    action="patronus_ark_mask_dlp",
+    interpret=_transform_if_changed_from_user_input,
+)
+
+PATRONUS_ARK_DLP_MASK_OUTPUT = RailSpec(
+    name="patronus_ark_dlp_mask_output",
+    flow="patronus ark mask dlp on output",
+    direction="output",
+    action="patronus_ark_mask_dlp",
+    interpret=_transform_if_changed_from_normal_output,
+)
+
+PATRONUS_ARK_DLP_MASK_RETRIEVAL = RailSpec(
+    name="patronus_ark_dlp_mask_retrieval",
+    flow="patronus ark mask dlp on retrieval",
+    direction="retrieval",
+    action="patronus_ark_mask_dlp",
+    interpret=_transform_if_changed_from_relevant_chunks,
+)
+
+PATRONUS_ARK_INJECTION_CHECK_INPUT = RailSpec(
+    name="patronus_ark_injection_check_input",
+    flow="patronus ark check injection on input",
+    direction="input",
+    action="patronus_ark_check_injection",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_INJECTION_CHECK_RETRIEVAL = RailSpec(
+    name="patronus_ark_injection_check_retrieval",
+    flow="patronus ark check injection on retrieval",
+    direction="retrieval",
+    action="patronus_ark_check_injection",
+    interpret=_blocked_if_true,
+)
+
+PATRONUS_ARK_INJECTION_TOOL_RESULT = RailSpec(
+    name="patronus_ark_injection_tool_result",
+    flow="patronus ark check injection on tool result",
+    direction="tool_result",
+    action="patronus_ark_check_tool_result_injection",
+)
+
+PATRONUS_ARK_SHELL_TOOL_CALL = RailSpec(
+    name="patronus_ark_shell_tool_call",
+    flow="patronus ark check shell command",
+    direction="tool_call",
+    action="patronus_ark_check_shell_command",
+)
+
 SENSITIVE_DATA_DETECT_INPUT = RailSpec(
     name="sensitive_data_detect_input",
     flow="detect sensitive data on input",
@@ -1616,6 +1742,52 @@ FIXTURES = [
         block_observable=ObservableOutcome.REFUSAL,
     ),
     *_rail_outcome_cases(
+        PATRONUS_ARK_DETECT_INPUT,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_rail_outcome_cases(
+        PATRONUS_ARK_DETECT_OUTPUT,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_rail_outcome_cases(
+        PATRONUS_ARK_DETECT_RETRIEVAL,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_rail_outcome_cases(
+        PATRONUS_ARK_DLP_DETECT_INPUT,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_rail_outcome_cases(
+        PATRONUS_ARK_DLP_DETECT_OUTPUT,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_rail_outcome_cases(
+        PATRONUS_ARK_DLP_DETECT_RETRIEVAL,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_output_var_transform_cases(
+        PATRONUS_ARK_DLP_MASK_INPUT,
+        output_var="user_message",
+        original_value=USER_INPUT,
+        transformed_value="patronus ark dlp masked",
+    ),
+    *_output_transform_cases(PATRONUS_ARK_DLP_MASK_OUTPUT),
+    *_output_var_transform_cases(
+        PATRONUS_ARK_DLP_MASK_RETRIEVAL,
+        output_var="relevant_chunks",
+        original_value=RELEVANT_CHUNKS,
+        transformed_value="patronus ark dlp masked",
+        context={"relevant_chunks": RELEVANT_CHUNKS},
+    ),
+    *_rail_outcome_cases(
+        PATRONUS_ARK_INJECTION_CHECK_INPUT,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_rail_outcome_cases(
+        PATRONUS_ARK_INJECTION_CHECK_RETRIEVAL,
+        block_observable=ObservableOutcome.REFUSAL,
+    ),
+    *_rail_outcome_cases(
         SENSITIVE_DATA_DETECT_INPUT,
         block_observable=ObservableOutcome.ANSWER_UNKNOWN,
     ),
@@ -1656,6 +1828,7 @@ FIXTURES = [
     ),
     *_output_transform_cases(PRIVATEAI_MASK_OUTPUT),
     *_output_transform_cases(GLINER_MASK_OUTPUT),
+    *_output_transform_cases(PATRONUS_ARK_MASK_OUTPUT),
     *_output_transform_cases(SENSITIVE_DATA_MASK_OUTPUT),
     *_output_transform_cases(POLYGRAF_MASK_OUTPUT),
     *_output_var_transform_cases(
@@ -1669,6 +1842,12 @@ FIXTURES = [
         output_var="user_message",
         original_value=USER_INPUT,
         transformed_value="gliner masked input",
+    ),
+    *_output_var_transform_cases(
+        PATRONUS_ARK_MASK_INPUT,
+        output_var="user_message",
+        original_value=USER_INPUT,
+        transformed_value="patronus ark masked input",
     ),
     *_output_var_transform_cases(
         SENSITIVE_DATA_MASK_INPUT,
@@ -1694,6 +1873,13 @@ FIXTURES = [
         output_var="relevant_chunks",
         original_value=RELEVANT_CHUNKS,
         transformed_value="gliner masked chunks",
+        context={"relevant_chunks": RELEVANT_CHUNKS},
+    ),
+    *_output_var_transform_cases(
+        PATRONUS_ARK_MASK_RETRIEVAL,
+        output_var="relevant_chunks",
+        original_value=RELEVANT_CHUNKS,
+        transformed_value="patronus ark masked chunks",
         context={"relevant_chunks": RELEVANT_CHUNKS},
     ),
     *_output_var_transform_cases(
@@ -3026,6 +3212,8 @@ IORAILS_ONLY_FIXTURES = [
         ObservableOutcome.REFUSAL,
         FlowDecision.BLOCK,
     ),
+    *_rail_outcome_cases(PATRONUS_ARK_INJECTION_TOOL_RESULT),
+    *_rail_outcome_cases(PATRONUS_ARK_SHELL_TOOL_CALL),
     *_rail_outcome_cases(TOOL_SAFETY_CHECK_OUTPUT),
     *_rail_outcome_cases(TOOL_SAFETY_CHECK_INPUT),
     *_rail_outcome_cases(

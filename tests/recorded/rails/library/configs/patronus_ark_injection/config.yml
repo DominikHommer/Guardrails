@@ -1,0 +1,11 @@
+models: []
+
+rails:
+  config:
+    patronus_ark:
+      injection:
+        wolf:
+          enabled: false
+  input:
+    flows:
+      - patronus ark check injection on input
